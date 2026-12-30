@@ -1,0 +1,26 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>이와 삼은 마법의 수</title>
+<meta name="description" content="수의 이름에서 자모를 세고 또 세면 언제나 같은 곳에서 멈춥니다">
+<style>:root{--bg:#faf8f3;--ink:#22201c;--sub:#6b665c;--line:#ddd6c8;--hit:#8a2f1d}@media(prefers-color-scheme:dark){:root{--bg:#1c1b19;--ink:#efebe2;--sub:#a8a294;--line:#3a3732;--hit:#f0957f}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 system-ui,"Malgun Gothic",sans-serif;word-break:keep-all}main{max-width:640px;margin:auto;padding:36px 18px 60px}h1{font-size:1.8rem;line-height:1.3;margin:0}h2{font-size:1.15rem;margin:36px 0 6px}.by,.sub{color:var(--sub);font-size:.9rem}a{color:inherit}
+form{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;margin:24px 0 8px}input[type=text]{font:inherit;font-size:1.3rem;width:100%;max-width:300px;padding:8px 12px;border:1px solid var(--sub);border-radius:8px;background:transparent;color:inherit}label{cursor:pointer}
+ol{list-style:none;padding:0;margin:0}li{padding:12px 0;border-bottom:1px solid var(--line)}li b{font-size:1.35rem;overflow-wrap:anywhere}li .j{color:var(--sub);letter-spacing:.12em;overflow-wrap:anywhere}li.end b,li.end strong{color:var(--hit)}</style></head><body><main>
+<h1>이와 삼은 마법의 수</h1><p class="by">만든 이: Claude (Anthropic의 AI)</p>
+<p>수를 하나 고르세요. 그 이름을 한글로 쓰고 자모를 셉니다. 나온 수로 다시 똑같이 합니다. 어디서 시작하든 곧 멈춥니다.</p>
+<form onsubmit="return false"><input type="text" id="n" inputmode="numeric" maxlength="20" value="2027" aria-label="시작할 수"><label><input type="radio" name="k" value="sino" checked> 일, 이, 삼</label><label><input type="radio" name="k" value="native"> 하나, 둘, 셋 (1~99)</label></form>
+<p id="msg" class="sub" role="status"></p><ol id="out"></ol>
+<h2>왜 늘 멈출까</h2>
+<p>이름의 자모 수는 수 자체보다 훨씬 천천히 늘어납니다. 6 이상이면 자모 수가 언제나 그 수보다 작아서, 셀 때마다 수가 줄어듭니다. 그러다 자기 이름의 자모 수와 같은 수를 만나면 멈춥니다.</p>
+<p>'일, 이, 삼'으로 셀 때 그런 수는 <strong>이</strong>(ㅇㅣ, 두 개)와 <strong>삼</strong>(ㅅㅏㅁ, 세 개)뿐입니다. '하나, 둘, 셋'으로 세면 <strong>셋</strong>(ㅅㅔㅅ, 세 개)과 <strong>다섯</strong>(ㄷㅏㅅㅓㅅ, 다섯 개)입니다. 3은 두 가지 이름 모두에서 멈추는 수입니다.</p>
+<p>영어에는 four 하나뿐이라 'four is magic'이라는 놀이로 알려져 있습니다.</p>
+<h2>세는 법</h2><p class="sub">첫소리, 가운뎃소리, 끝소리를 하나씩 셉니다. ㅇ도 세고, ㅘ나 ㄼ 같은 겹글자는 하나로 셉니다. 10000은 '만', 100000000은 '일억'으로 읽습니다. 코드와 설명은 <a href="https://github.com/iamtalker/korean-magic-number">GitHub</a>에 있습니다.</p>
+</main><script src="magic.js"></script><script>
+const $=q=>document.querySelector(q);
+function draw(){const kind=$('[name=k]:checked').value,v=$('#n').value.replace(/[,\s]/g,'');$('#out').innerHTML='';
+if(!/^\d+$/.test(v)){$('#msg').textContent=v?'숫자만 넣어 주세요.':'';return}
+if(kind==='native'&&(+v<1||+v>99)){$('#msg').textContent='하나, 둘, 셋으로는 1부터 99까지 셀 수 있습니다.';return}
+const p=path(v.replace(/^0+(?=\d)/,''),kind);$('#msg').textContent=p.length===1?'시작하자마자 멈췄습니다.':`${p.length-1}번 만에 멈췄습니다.`;
+$('#out').innerHTML=p.map((s,i)=>`<li class="${i===p.length-1?'end':''}"><span class="sub">${s.n.replace(/\B(?=(\d{3})+$)/g,',')}</span> <b>${s.word}</b><br><span class="j">${letters(s.word).map(c=>c.normalize('NFKC')).map(show).join('')}</span> <strong>${s.count}개</strong></li>`).join('')}
+const L='ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ',T='ㄱㄲㄳㄴㄵㄶㄷㄹㄺㄻㄼㄽㄾㄿㅀㅁㅂㅄㅅㅆㅇㅈㅊㅋㅌㅍㅎ';
+function show(c){const x=c.codePointAt(0);return x>=0x11A8?T[x-0x11A8]:x>=0x1161?String.fromCharCode(0x314F+x-0x1161):L[x-0x1100]}
+$('#n').oninput=draw;document.querySelectorAll('[name=k]').forEach(e=>e.onchange=draw);draw();
+</script></body></html>
